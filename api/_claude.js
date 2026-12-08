@@ -23,7 +23,6 @@ async function callStructured({ system, user, schema, name, maxTokens = 600 }) {
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      temperature: 0.2,
       system,
       tools: [{ name, description: "Return the assessment in this exact structure.", input_schema: schema }],
       tool_choice: { type: "tool", name },
