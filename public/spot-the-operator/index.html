@@ -7,28 +7,37 @@
 <meta name="description" content="Five scenarios. Four ways to approach each. Can you spot the Aimless, the Dreamer, the Hustler and the Operator?">
 <meta property="og:title" content="Spot the Operator">
 <meta property="og:description" content="Five scenarios. Four ways to approach each. Can you spot the Operator?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.solvedstories.in/spot-the-operator/">
+<meta property="og:image" content="https://www.solvedstories.in/spot-the-operator-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #1c1c1c;
-    --muted: #666;
-    --line: #e3e0da;
-    --bg: #faf8f4;
-    --card: #ffffff;
-    --accent: #1f5f4a;
-    --accent-soft: #e6f0ec;
-    --warn: #b23a2b;
-    --warn-soft: #fbeceA;
+    --ink: #2B1D14;
+    --muted: #6B5444;
+    --line: #EAD9C6;
+    --bg: #FFF4E6;
+    --card: #FFFFFF;
+    --accent: #2B1D14;
+    --accent-soft: #FDE6C2;
+    --warn: #B5482A;
+    --warn-soft: #F6DDD5;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: "Nunito", sans-serif;
     background: var(--bg);
     color: var(--ink);
     line-height: 1.55;
   }
   main { max-width: 720px; margin: 0 auto; padding: 32px 18px 64px; }
-  h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; line-height: 1.2; }
+  h1, h2, h3 { font-family: "Nunito", sans-serif; line-height: 1.2; }
   h1 { font-size: 2.2rem; margin: 0 0 8px; }
   h2 { font-size: 1.4rem; margin: 0 0 12px; }
   h3 { font-size: 1.05rem; margin: 0 0 8px; }
@@ -36,7 +45,7 @@
   .muted { color: var(--muted); }
   .small { font-size: 0.9rem; }
   .eyebrow {
-    font-family: Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
+    font-family: "Nunito", sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
     text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
   }
   .card {
@@ -47,23 +56,23 @@
 
   input[type=text], textarea, select {
     width: 100%; font: inherit; font-size: 1rem; padding: 12px;
-    border: 1px solid #cfcac2; border-radius: 8px; background: #fff; color: var(--ink);
+    border: 1px solid #D9C3A8; border-radius: 8px; background: #fff; color: var(--ink);
   }
   textarea { min-height: 96px; resize: vertical; }
   input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-  label { display: block; font-family: Arial, sans-serif; font-size: 0.92rem; font-weight: bold; margin-bottom: 6px; }
+  label { display: block; font-family: "Nunito", sans-serif; font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; }
 
   button {
-    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold;
+    font-family: "Nunito", sans-serif; font-size: 1rem; font-weight: 800;
     padding: 13px 22px; border-radius: 8px; border: none; cursor: pointer;
-    background: var(--accent); color: #fff;
   }
-  button:disabled { background: #c9c6c0; color: #f4f2ee; cursor: not-allowed; }
-  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button { background: #F4A42B; color: #2B1D14; }
+  button:disabled { background: #EAD9C6; color: #A08C7A; cursor: not-allowed; }
+  button.secondary { background: transparent; color: #2B1D14; border: 1px solid #2B1D14; }
   .row { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 
   /* 2x2 legend */
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: Arial, sans-serif; font-size: 0.85rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: "Nunito", sans-serif; font-size: 0.85rem; }
   .grid2 div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
   .grid2 b { display: block; font-size: 0.95rem; }
 
@@ -75,35 +84,35 @@
   .approach { border-top: 1px solid var(--line); padding: 16px 0; }
   .approach:first-of-type { border-top: none; padding-top: 4px; }
   .approach .letter {
-    display: inline-block; font-family: Arial, sans-serif; font-weight: bold;
+    display: inline-block; font-family: "Nunito", sans-serif; font-weight: 800;
     background: var(--accent-soft); color: var(--accent); border-radius: 50%;
     width: 28px; height: 28px; text-align: center; line-height: 28px; margin-right: 8px;
   }
   .approach p { display: inline; }
   .approach select { margin-top: 10px; max-width: 320px; display: block; }
   .approach select.dup { border-color: var(--warn); background: var(--warn-soft); }
-  .hint { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+  .hint { font-family: "Nunito", sans-serif; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
   .hint.warn { color: var(--warn); }
 
   /* report */
-  .score { font-family: Arial, sans-serif; font-size: 3rem; font-weight: bold; color: var(--accent); line-height: 1; }
+  .score { font-family: "Nunito", sans-serif; font-size: 3rem; font-weight: 800; color: var(--accent); line-height: 1; }
   .review-item { border-top: 1px solid var(--line); padding: 12px 0; font-size: 0.95rem; }
   .review-item:first-child { border-top: none; }
-  .ok { color: var(--accent); font-weight: bold; font-family: Arial, sans-serif; }
-  .bad { color: var(--warn); font-weight: bold; font-family: Arial, sans-serif; }
+  .ok { color: var(--accent); font-weight: 800; font-family: "Nunito", sans-serif; }
+  .bad { color: var(--warn); font-weight: 800; font-family: "Nunito", sans-serif; }
   .review-item ul { margin: 6px 0 0; padding-left: 20px; }
   .review-item ul.ways { list-style: none; padding-left: 0; }
   .review-item ul.ways li { margin-top: 10px; }
 
   /* result */
-  .result-state { font-family: Arial, sans-serif; font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+  .result-state { font-family: "Nunito", sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
   .pill {
-    display: inline-block; font-family: Arial, sans-serif; font-size: 0.8rem; font-weight: bold;
+    display: inline-block; font-family: "Nunito", sans-serif; font-size: 0.8rem; font-weight: 800;
     padding: 3px 10px; border-radius: 20px; margin-right: 6px;
   }
   .pill.yes { background: var(--accent-soft); color: var(--accent); }
   .pill.no { background: var(--warn-soft); color: var(--warn); }
-  .counter { font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--muted); text-align: right; }
+  .counter { font-family: "Nunito", sans-serif; font-size: 0.8rem; color: var(--muted); text-align: right; }
 
   @media (max-width: 480px) {
     h1 { font-size: 1.8rem; }
@@ -192,11 +201,16 @@
       <textarea id="c-action" maxlength="500" placeholder="Be honest. What have you actually done in the last two weeks?"></textarea>
       <div class="counter" id="c-action-count">0 / 500</div>
 
-      <div style="margin-top:14px">
+      <p class="muted small" style="margin:14px 0 0">Your answers are sent to an AI to analyse them. This site doesn't save them. Don't include names or personal details.</p>
+      <div style="margin-top:12px">
         <button id="btn-check" disabled>Check</button>
       </div>
 
       <div id="c-result" class="hidden" style="margin-top:20px"></div>
+      <div id="c-next" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line)">
+        <p id="c-next-newsletter">Every week, Resolve works through one real career problem this way. <a id="link-newsletter" href="#" target="_blank" rel="noopener" style="color:var(--ink); font-weight:800">Subscribe on LinkedIn</a></p>
+        <p id="c-next-topmate" class="small" style="margin:0">Stuck on something bigger? <a id="link-topmate" href="#" target="_blank" rel="noopener" style="color:var(--ink); font-weight:800">Book a session</a></p>
+      </div>
     </div>
 
     <p class="center small muted" style="text-align:center">
@@ -207,6 +221,12 @@
 </main>
 
 <script>
+// ------------------------------------------------------------------
+// LINKS (a line is hidden if its link is empty)
+// ------------------------------------------------------------------
+const NEWSLETTER_URL = "";
+const TOPMATE_URL = "";
+
 // ------------------------------------------------------------------
 // DATA
 // ------------------------------------------------------------------
@@ -456,6 +476,14 @@ function heuristic(problem, action) {
   };
 }
 
+function showNextSteps() {
+  if (NEWSLETTER_URL) $("link-newsletter").href = NEWSLETTER_URL;
+  if (TOPMATE_URL) $("link-topmate").href = TOPMATE_URL;
+  $("c-next-newsletter").classList.toggle("hidden", !NEWSLETTER_URL);
+  $("c-next-topmate").classList.toggle("hidden", !TOPMATE_URL);
+  $("c-next").classList.toggle("hidden", !NEWSLETTER_URL && !TOPMATE_URL);
+}
+
 $("btn-check").addEventListener("click", async () => {
   const problem = $("c-problem").value.trim();
   const action = $("c-action").value.trim();
@@ -463,17 +491,25 @@ $("btn-check").addEventListener("click", async () => {
   btn.disabled = true;
   btn.textContent = "Analysing...";
 
-  let data, offline = false;
+  let data, offline = false, limited = false;
   try {
     const res = await fetch("/api/classify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ problem, action })
     });
+    if (res.status === 429) { limited = true; throw new Error("Rate limited"); }
     if (!res.ok) throw new Error("Bad response");
     data = await res.json();
     if (!data.plan || !data.determination) throw new Error("Bad shape");
   } catch (err) {
+    if (limited) {
+      $("c-result").innerHTML = `<p class="small">You've run a lot of checks in a short time. Give it a few minutes and try again.</p>`;
+      $("c-result").classList.remove("hidden");
+      btn.textContent = "Check";
+      btn.disabled = false;
+      return;
+    }
     data = heuristic(problem, action);
     offline = true;
   }
@@ -497,6 +533,7 @@ $("btn-check").addEventListener("click", async () => {
     <p class="small muted">${offline ? "Quick estimate (the AI check couldn't be reached). " : ""}Your state can change on this problem by next week. That's the point.</p>
   `;
   $("c-result").classList.remove("hidden");
+  showNextSteps();
   btn.textContent = "Check again";
   btn.disabled = false;
 });

@@ -5,6 +5,32 @@
 
 const { callStructured, readBody } = require("./_claude");
 
+// ------------------------------------------------------------------
+// Rate limit (in memory, per server instance).
+// A speed bump, not a wall: each Vercel instance keeps its own count and
+// counts reset when an instance restarts. The hard cap on cost is the
+// monthly spend limit set in the Anthropic Console.
+// ------------------------------------------------------------------
+const PER_IP_LIMIT = 8;          // checks per visitor...
+const PER_IP_WINDOW = 10 * 60e3; // ...per 10 minutes
+const GLOBAL_LIMIT = 200;        // checks per instance...
+const GLOBAL_WINDOW = 60 * 60e3; // ...per hour
+const hits = new Map();
+let globalHits = [];
+
+function rateLimited(ip) {
+  const now = Date.now();
+  globalHits = globalHits.filter(t => now - t < GLOBAL_WINDOW);
+  if (globalHits.length >= GLOBAL_LIMIT) return true;
+  const list = (hits.get(ip) || []).filter(t => now - t < PER_IP_WINDOW);
+  if (list.length >= PER_IP_LIMIT) { hits.set(ip, list); return true; }
+  list.push(now);
+  hits.set(ip, list);
+  globalHits.push(now);
+  if (hits.size > 5000) hits.clear(); // keep memory bounded
+  return false;
+}
+
 const SYSTEM_PROMPT = `You assess one person's state of decision-making on ONE specific problem, using the "Resolve" framework.
 
 Resolve has two halves:
@@ -54,6 +80,12 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "POST only" });
+  }
+
+  const ip = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "unknown").split(",")[0].trim();
+  if (rateLimited(ip)) {
+    res.setHeader("Retry-After", "600");
+    return res.status(429).json({ error: "Too many checks. Try again in a few minutes." });
   }
 
   const body = readBody(req);
