@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Operator | Resolve</title>
+<meta name="description" content="Five scenarios. Four ways to approach each. Can you spot the Aimless, the Dreamer, the Hustler and the Operator?">
+<meta property="og:title" content="Spot the Operator">
+<meta property="og:description" content="Five scenarios. Four ways to approach each. Can you spot the Operator?">
+<style>
+  :root {
+    --ink: #1c1c1c;
+    --muted: #666;
+    --line: #e3e0da;
+    --bg: #faf8f4;
+    --card: #ffffff;
+    --accent: #1f5f4a;
+    --accent-soft: #e6f0ec;
+    --warn: #b23a2b;
+    --warn-soft: #fbeceA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 18px 64px; }
+  h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; line-height: 1.2; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; }
+  h2 { font-size: 1.4rem; margin: 0 0 12px; }
+  h3 { font-size: 1.05rem; margin: 0 0 8px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.9rem; }
+  .eyebrow {
+    font-family: Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  .hidden { display: none !important; }
+
+  input[type=text], textarea, select {
+    width: 100%; font: inherit; font-size: 1rem; padding: 12px;
+    border: 1px solid #cfcac2; border-radius: 8px; background: #fff; color: var(--ink);
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  label { display: block; font-family: Arial, sans-serif; font-size: 0.92rem; font-weight: bold; margin-bottom: 6px; }
+
+  button {
+    font-family: Arial, sans-serif; font-size: 1rem; font-weight: bold;
+    padding: 13px 22px; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--accent); color: #fff;
+  }
+  button:disabled { background: #c9c6c0; color: #f4f2ee; cursor: not-allowed; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .row { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+
+  /* 2x2 legend */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: Arial, sans-serif; font-size: 0.85rem; }
+  .grid2 div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
+  .grid2 b { display: block; font-size: 0.95rem; }
+
+  /* progress */
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 18px; }
+  .progress span { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
+
+  /* approaches */
+  .approach { border-top: 1px solid var(--line); padding: 16px 0; }
+  .approach:first-of-type { border-top: none; padding-top: 4px; }
+  .approach .letter {
+    display: inline-block; font-family: Arial, sans-serif; font-weight: bold;
+    background: var(--accent-soft); color: var(--accent); border-radius: 50%;
+    width: 28px; height: 28px; text-align: center; line-height: 28px; margin-right: 8px;
+  }
+  .approach p { display: inline; }
+  .approach select { margin-top: 10px; max-width: 320px; display: block; }
+  .approach select.dup { border-color: var(--warn); background: var(--warn-soft); }
+  .hint { font-family: Arial, sans-serif; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+  .hint.warn { color: var(--warn); }
+
+  /* report */
+  .score { font-family: Arial, sans-serif; font-size: 3rem; font-weight: bold; color: var(--accent); line-height: 1; }
+  .review-item { border-top: 1px solid var(--line); padding: 12px 0; font-size: 0.95rem; }
+  .review-item:first-child { border-top: none; }
+  .ok { color: var(--accent); font-weight: bold; font-family: Arial, sans-serif; }
+  .bad { color: var(--warn); font-weight: bold; font-family: Arial, sans-serif; }
+  .review-item ul { margin: 6px 0 0; padding-left: 20px; }
+  .review-item ul.ways { list-style: none; padding-left: 0; }
+  .review-item ul.ways li { margin-top: 10px; }
+
+  /* result */
+  .result-state { font-family: Arial, sans-serif; font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+  .pill {
+    display: inline-block; font-family: Arial, sans-serif; font-size: 0.8rem; font-weight: bold;
+    padding: 3px 10px; border-radius: 20px; margin-right: 6px;
+  }
+  .pill.yes { background: var(--accent-soft); color: var(--accent); }
+  .pill.no { background: var(--warn-soft); color: var(--warn); }
+  .counter { font-family: Arial, sans-serif; font-size: 0.8rem; color: var(--muted); text-align: right; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.8rem; }
+    .card { padding: 16px; }
+    button { width: 100%; }
+    .row button { width: auto; flex: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="screen-start">
+    <div class="eyebrow">Resolve &middot; The Quiz</div>
+    <h1>Spot the Operator</h1>
+    <p>Resolve means two things: solving a problem, and having the determination to see it through. Put them on a 2x2 and you get four states of decision-making.</p>
+
+    <div class="grid2" style="margin-bottom:18px">
+      <div><b>Aimless</b>No plan, no determination</div>
+      <div><b>Dreamer</b>Plan, no determination</div>
+      <div><b>Hustler</b>No plan, determination</div>
+      <div><b>Operator</b>Plan and determination</div>
+    </div>
+
+    <p>You'll see 5 situations. Each one is handled four different ways. Match each approach to the state it shows.</p>
+
+    <div class="card">
+      <label for="name">Your name</label>
+      <input type="text" id="name" placeholder="Type your name to begin" maxlength="40" autocomplete="given-name">
+      <div style="margin-top:14px">
+        <button id="btn-start" disabled>Start</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="progress"><span id="progress-bar" style="width:0%"></span></div>
+    <div class="eyebrow" id="q-counter">Scenario 1 of 5</div>
+
+    <div class="card">
+      <h2 id="q-title"></h2>
+      <p id="q-case" style="margin:0"></p>
+    </div>
+
+    <div class="card">
+      <h3>Match each approach to its state</h3>
+      <p class="muted small" style="margin-bottom:6px">Each state is used exactly once. To change a pick, reset that box to "Choose a state..." first.</p>
+      <div id="q-approaches"></div>
+      <div class="hint" id="q-hint"></div>
+    </div>
+
+    <div class="row">
+      <button class="secondary" id="btn-back">Back</button>
+      <button id="btn-next" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- ============ REPORT SCREEN ============ -->
+  <section id="screen-report" class="hidden">
+    <div class="eyebrow">Your report</div>
+    <h1 id="r-heading"></h1>
+
+    <div class="card">
+      <div class="score" id="r-score"></div>
+      <p class="muted" style="margin:6px 0 0" id="r-sub"></p>
+    </div>
+
+    <div class="card">
+      <h3>The answers: each way forward and its state</h3>
+      <div id="r-review"></div>
+    </div>
+
+    <!-- ============ STATE CHECKER ============ -->
+    <div class="card" id="checker">
+      <div class="eyebrow">Now turn it on yourself</div>
+      <h2>Check your state of decision-making</h2>
+      <p class="muted small">Remember: this isn't about who you are. It's about which state you're in on one problem.</p>
+
+      <label for="c-problem">The problem you're facing right now</label>
+      <textarea id="c-problem" maxlength="500" placeholder="e.g. I want to move from operations into a product role"></textarea>
+      <div class="counter" id="c-problem-count">0 / 500</div>
+
+      <label for="c-action" style="margin-top:12px">What you're doing to resolve it</label>
+      <textarea id="c-action" maxlength="500" placeholder="Be honest. What have you actually done in the last two weeks?"></textarea>
+      <div class="counter" id="c-action-count">0 / 500</div>
+
+      <div style="margin-top:14px">
+        <button id="btn-check" disabled>Check</button>
+      </div>
+
+      <div id="c-result" class="hidden" style="margin-top:20px"></div>
+    </div>
+
+    <p class="center small muted" style="text-align:center">
+      <a href="#" id="btn-restart" style="color:var(--accent)">Take the quiz again</a>
+    </p>
+  </section>
+
+</main>
+
+<script>
+// ------------------------------------------------------------------
+// DATA
+// ------------------------------------------------------------------
+const STATES = {
+  aimless:  { label: "Aimless",  way: 1, plan: false, det: false },
+  dreamer:  { label: "Dreamer",  way: 2, plan: true,  det: false },
+  hustler:  { label: "Hustler",  way: 3, plan: false, det: true  },
+  operator: { label: "Operator", way: 4, plan: true,  det: true  }
+};
+const STATE_KEYS = ["aimless", "dreamer", "hustler", "operator"];
+
+const SCENARIOS = [
+  {
+    title: "The placement season",
+    text: "Priya is a final-year MBA student at a college in Ranchi. She wants a product management role, but no PM company has come to campus in three years. Placement season starts in four months.",
+    approaches: {
+      aimless:  "She scrolls through PM posts on LinkedIn most evenings and applies to whatever 'Apply' buttons she sees. When nothing comes back after a couple of weeks, she decides she'll see what campus brings.",
+      dreamer:  "She builds a beautiful 16-week PM roadmap in Notion: three courses, two certifications, a list of 40 target companies. She opens it again the next weekend, feels behind, and closes it.",
+      hustler:  "She sends 200 connection requests to PMs in a week, all with the same copy-pasted message asking for a referral. Almost nobody replies, so she sends 200 more.",
+      operator: "She shortlists 12 companies and writes a one-page teardown of each one's app. Her first 20 messages get no replies, so she changes tack and leads with the teardown instead of asking for a referral. Replies start coming in."
+    }
+  },
+  {
+    title: "The empty classroom",
+    text: "Rohit runs a JEE coaching centre in Dhanbad. Enrolments for the new batch are down 30% because a big national brand opened a centre two streets away.",
+    approaches: {
+      aimless:  "He tells his staff it's a bad year for everyone, waits for admission season to pick up, and hopes old students' younger siblings will come back.",
+      dreamer:  "He drafts a full plan on paper: a parents' WhatsApp community, free demo classes, a scholarship test. He keeps saying he'll start after Diwali. Diwali passes.",
+      hustler:  "He cuts fees by 40% overnight, prints 10,000 pamphlets and has them handed out at every school gate. Calls come in, but they're mostly people asking for an even lower price.",
+      operator: "He calls 30 parents who chose the new brand and asks them why. Most say 'test results', so he starts publishing weekly mock-test rankings. When the first scholarship test draws only 40 students, he moves it into the schools themselves and gets 300."
+    }
+  },
+  {
+    title: "The half marathon",
+    text: "Kabir is 34 and has signed up for a half marathon in Bengaluru, 14 weeks away. The longest he has ever run is 5 km.",
+    approaches: {
+      aimless:  "He buys new shoes, runs whenever he happens to wake up early, and tells himself he'll just walk the last part if he has to.",
+      dreamer:  "He downloads a 14-week training plan with every run colour-coded. He misses the first long run because of a late meeting, then the second, and stops looking at the plan.",
+      hustler:  "He runs as hard as he can every single day to build stamina fast. By week three his knee hurts, but he pushes through it because quitting isn't an option.",
+      operator: "He follows a 14-week plan with three runs a week and logs each one. When his knee starts aching in week four, he doesn't stop and doesn't push through. He swaps one run for cycling and brings in a physio for two sessions."
+    }
+  },
+  {
+    title: "The AI rollout",
+    text: "Meera is principal of a CBSE school in Bhubaneswar. The management wants every teacher using AI tools for lesson planning by the end of the term.",
+    approaches: {
+      aimless:  "She forwards the management email to all teachers with the line 'Please explore AI tools' and moves on to other things.",
+      dreamer:  "She writes a detailed three-phase adoption framework with a training calendar and success metrics, presents it at the staff meeting to applause, and then it sits in a shared folder.",
+      hustler:  "She makes every teacher attend a three-hour AI workshop on Saturday, then another the next Saturday, and asks for daily screenshots as proof of use. Teachers start resenting it.",
+      operator: "She picks five willing teachers, sets one goal (cut lesson-planning time in half for one subject) and reviews results every Friday. When teachers say the tool's lesson plans feel generic, she has them build a shared prompt library based on their own syllabus."
+    }
+  },
+  {
+    title: "The career move",
+    text: "Vikram has spent eight years in operations at a logistics company. He wants to become a Chief of Staff at a startup, but he's never worked in one.",
+    approaches: {
+      aimless:  "He updates his headline to 'Open to opportunities', reads a few threads about CoS roles, and figures the right thing will turn up when it's meant to.",
+      dreamer:  "He maps out the move in detail: which skills to build, which founders to meet, which case study to write. Six months later the document is still the only thing that exists.",
+      hustler:  "He applies to every CoS opening on every job board, more than 80 in a month, using the same ops-heavy CV. He gets two calls, both for operations manager roles.",
+      operator: "He targets 15 Series A startups in logistics and writes a short note for each founder on one operations problem he could fix. When his CV keeps getting read as 'ops manager', he rewrites it around the decisions he drove rather than the processes he ran."
+    }
+  }
+];
+
+// ------------------------------------------------------------------
+// STATE
+// ------------------------------------------------------------------
+let userName = "";
+let current = 0;
+let order = [];      // per scenario: shuffled list of state keys (display order of approaches)
+let answers = [];    // per scenario: array of chosen state keys, aligned with order
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function resetQuiz() {
+  current = 0;
+  order = SCENARIOS.map(() => shuffle(STATE_KEYS));
+  answers = SCENARIOS.map(() => ["", "", "", ""]);
+}
+
+function show(id) {
+  ["screen-start", "screen-quiz", "screen-report"].forEach(s =>
+    document.getElementById(s).classList.toggle("hidden", s !== id));
+  window.scrollTo(0, 0);
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ------------------------------------------------------------------
+// START
+// ------------------------------------------------------------------
+$("name").addEventListener("input", e => {
+  $("btn-start").disabled = e.target.value.trim().length === 0;
+});
+$("name").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !$("btn-start").disabled) $("btn-start").click();
+});
+$("btn-start").addEventListener("click", () => {
+  userName = $("name").value.trim();
+  resetQuiz();
+  renderScenario();
+  show("screen-quiz");
+});
+
+// ------------------------------------------------------------------
+// QUIZ
+// ------------------------------------------------------------------
+function renderScenario() {
+  const sc = SCENARIOS[current];
+  $("q-counter").textContent = `Scenario ${current + 1} of ${SCENARIOS.length}`;
+  $("progress-bar").style.width = `${(current / SCENARIOS.length) * 100}%`;
+  $("q-title").textContent = sc.title;
+  $("q-case").textContent = sc.text;
+
+  const letters = ["A", "B", "C", "D"];
+  $("q-approaches").innerHTML = order[current].map((key, i) => `
+    <div class="approach">
+      <span class="letter">${letters[i]}</span><p>${esc(sc.approaches[key])}</p>
+      <select data-i="${i}" aria-label="State for approach ${letters[i]}"></select>
+    </div>`).join("");
+
+  $("q-approaches").querySelectorAll("select").forEach(sel =>
+    sel.addEventListener("change", e => {
+      answers[current][+e.target.dataset.i] = e.target.value;
+      refreshOptions();
+      validate();
+    }));
+  refreshOptions();
+
+  $("btn-back").style.visibility = current === 0 ? "hidden" : "visible";
+  $("btn-next").textContent = current === SCENARIOS.length - 1 ? "Submit" : "Next";
+  validate();
+}
+
+// Each dropdown only offers states not already picked in another dropdown.
+// To change a pick, set that dropdown back to "Choose a state..." and the state is freed up.
+function refreshOptions() {
+  const a = answers[current];
+  $("q-approaches").querySelectorAll("select").forEach((sel, i) => {
+    const takenElsewhere = a.filter((k, j) => k && j !== i);
+    const available = STATE_KEYS.filter(k => !takenElsewhere.includes(k));
+    sel.innerHTML = `<option value="">Choose a state...</option>` +
+      available.map(k => `<option value="${k}" ${a[i] === k ? "selected" : ""}>${STATES[k].label}</option>`).join("");
+  });
+}
+
+function validate() {
+  const filled = answers[current].filter(Boolean).length;
+  $("q-hint").textContent = filled < 4 ? `${4 - filled} left to match.` : "All four matched.";
+  $("btn-next").disabled = filled !== 4;
+}
+
+$("btn-next").addEventListener("click", () => {
+  if (current < SCENARIOS.length - 1) {
+    current++;
+    renderScenario();
+    window.scrollTo(0, 0);
+  } else {
+    renderReport();
+    show("screen-report");
+  }
+});
+$("btn-back").addEventListener("click", () => {
+  if (current > 0) { current--; renderScenario(); window.scrollTo(0, 0); }
+});
+
+// ------------------------------------------------------------------
+// REPORT
+// ------------------------------------------------------------------
+function renderReport() {
+  let solved = 0, matches = 0, operatorsSpotted = 0;
+  const letters = ["A", "B", "C", "D"];
+
+  // Answer key: every scenario's ways in the same A-D order the person saw them,
+  // each with its correct state of decision-making.
+  const rows = SCENARIOS.map((sc, s) => {
+    let right = 0;
+    const ways = order[s].map((key, i) => {
+      const gotIt = answers[s][i] === key;
+      if (gotIt) right++;
+      return `<li><b>${letters[i]}.</b> <span class="small">${esc(sc.approaches[key])}</span><br>
+        <b>State: ${STATES[key].label}</b>
+        ${gotIt ? `<span class="ok">&#10003;</span>`
+                : `<span class="bad">&#10007; you said ${STATES[answers[s][i]].label}</span>`}</li>`;
+    });
+    matches += right;
+    if (right === 4) solved++;
+    if (answers[s][order[s].indexOf("operator")] === "operator") operatorsSpotted++;
+    return `<div class="review-item">
+      <b>${s + 1}. ${esc(sc.title)}</b> &nbsp;
+      <span class="${right === 4 ? "ok" : "bad"}">${right} of 4</span>
+      <ul class="ways">${ways.join("")}</ul>
+    </div>`;
+  });
+
+  $("r-heading").textContent = `Well played, ${userName}.`;
+  $("r-score").textContent = `${solved} / ${SCENARIOS.length}`;
+  $("r-sub").textContent = `scenarios solved perfectly · ${matches} of ${SCENARIOS.length * 4} matches correct · Operator spotted ${operatorsSpotted} of ${SCENARIOS.length} times`;
+  $("r-review").innerHTML = rows.join("");
+}
+
+$("btn-restart").addEventListener("click", e => {
+  e.preventDefault();
+  $("name").value = userName;
+  $("btn-start").disabled = false;
+  $("c-result").classList.add("hidden");
+  show("screen-start");
+});
+
+// ------------------------------------------------------------------
+// STATE CHECKER
+// ------------------------------------------------------------------
+function updateCheck() {
+  const p = $("c-problem").value.trim(), a = $("c-action").value.trim();
+  $("c-problem-count").textContent = `${$("c-problem").value.length} / 500`;
+  $("c-action-count").textContent = `${$("c-action").value.length} / 500`;
+  $("btn-check").disabled = p.length < 5 || a.length < 2;
+}
+$("c-problem").addEventListener("input", updateCheck);
+$("c-action").addEventListener("input", updateCheck);
+
+const STATE_COPY = {
+  aimless:  "There's no clear plan yet, and no sustained push. That's not a character flaw. It usually means the problem hasn't been defined sharply enough to act on. Start by writing down what 'solved' looks like.",
+  dreamer:  "You've done the thinking, but the plan isn't getting time to work. Plans usually die at the clumsy first attempt. Pick the smallest step in your plan and do it this week, badly if you have to.",
+  hustler:  "The energy is real, but it isn't pointed anywhere specific. If you keep doing the same thing and keep getting the same result, that isn't resolve. Stop for an hour and decide what you're actually aiming at.",
+  operator: "You have a direction and you're putting in the time. The test now is the next setback: hold the goal, and change the method if it isn't working."
+};
+
+// Fallback used only if the AI endpoint can't be reached (e.g. opening the file locally)
+function heuristic(problem, action) {
+  const t = action.toLowerCase();
+  const none = /\b(nothing|not sure|don'?t know|no idea|haven'?t (started|done)|someday|figure it out|waiting)\b/.test(t);
+  const plan = !none && /\b(plan|step|steps|list|target|goal|by (next|end|\w+day)|deadline|schedule|roadmap|weeks?|months?|\d+)\b/.test(t);
+  const det  = !none && /\b(daily|every|each|started|been|kept|keep|consistently|already|sent|applied|practis|practic|doing|tracking|logged|finished|completed)\b/.test(t);
+  return {
+    plan: { present: plan, evidence: plan ? "Your answer mentions a specific plan or target." : "No specific plan comes through in your answer." },
+    determination: { present: det, evidence: det ? "Your answer shows ongoing action." : "There's no sign of sustained action yet." },
+    next_move: ""
+  };
+}
+
+$("btn-check").addEventListener("click", async () => {
+  const problem = $("c-problem").value.trim();
+  const action = $("c-action").value.trim();
+  const btn = $("btn-check");
+  btn.disabled = true;
+  btn.textContent = "Analysing...";
+
+  let data, offline = false;
+  try {
+    const res = await fetch("/api/classify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ problem, action })
+    });
+    if (!res.ok) throw new Error("Bad response");
+    data = await res.json();
+    if (!data.plan || !data.determination) throw new Error("Bad shape");
+  } catch (err) {
+    data = heuristic(problem, action);
+    offline = true;
+  }
+
+  // The 2x2 mapping lives here, in code, not in the model.
+  const p = !!data.plan.present, d = !!data.determination.present;
+  const key = p && d ? "operator" : p ? "dreamer" : d ? "hustler" : "aimless";
+  const st = STATES[key];
+
+  $("c-result").innerHTML = `
+    <div class="eyebrow">On this problem, you're in</div>
+    <div class="result-state">${st.label} <span class="muted small">(Way ${st.way})</span></div>
+    <p style="margin-top:12px">
+      <span class="pill ${p ? "yes" : "no"}">Plan: ${p ? "Yes" : "No"}</span>
+      <span class="pill ${d ? "yes" : "no"}">Determination: ${d ? "Yes" : "No"}</span>
+    </p>
+    <p class="small"><b>Plan:</b> ${esc(data.plan.evidence)}</p>
+    <p class="small"><b>Determination:</b> ${esc(data.determination.evidence)}</p>
+    <p>${data.analysis ? esc(data.analysis) : STATE_COPY[key]}</p>
+    ${data.next_move ? `<p><b>One move for this week:</b> ${esc(data.next_move)}</p>` : ""}
+    <p class="small muted">${offline ? "Quick estimate (the AI check couldn't be reached). " : ""}Your state can change on this problem by next week. That's the point.</p>
+  `;
+  $("c-result").classList.remove("hidden");
+  btn.textContent = "Check again";
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
