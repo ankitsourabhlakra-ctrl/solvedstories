@@ -31,6 +31,27 @@ function rateLimited(ip) {
   return false;
 }
 
+// ------------------------------------------------------------------
+// Usage counter (Upstash). Counts people who used the self-check, and
+// which state they landed in. No text is stored. Never blocks the reply.
+//   resolve:checkers      people who ran at least one check
+//   resolve:checks        total checks, including "Check again"
+//   resolve:check_states  hash: state -> count (first check per person only)
+// ------------------------------------------------------------------
+async function countCheck(first, state) {
+  const url = process.env.KV_REST_API_URL, token = process.env.KV_REST_API_TOKEN;
+  if (!url || !token) return;
+  const cmds = [["INCR", "resolve:checks"]];
+  if (first) cmds.push(["INCR", "resolve:checkers"], ["HINCRBY", "resolve:check_states", state, "1"]);
+  try {
+    await fetch(`${url}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(cmds)
+    });
+  } catch (err) { console.error("count failed", err.message); }
+}
+
 const SYSTEM_PROMPT = `You assess one person's state of decision-making on ONE specific problem, using the "Resolve" framework.
 
 Resolve has two halves:
@@ -104,6 +125,10 @@ module.exports = async (req, res) => {
       maxTokens: 600
     });
     if (!out.plan || !out.determination) throw new Error("Bad shape");
+
+    const p = !!out.plan.present, d = !!out.determination.present;
+    const state = p && d ? "Operator" : p ? "Dreamer" : d ? "Hustler" : "Aimless";
+    await countCheck(body.first === true, state);
 
     return res.status(200).json({
       plan: { present: !!out.plan.present, evidence: String(out.plan.evidence || "") },

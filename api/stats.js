@@ -34,9 +34,11 @@ module.exports = async (req, res) => {
       ["HGETALL", "resolve:solved"],
       ["HGETALL", "resolve:operators"],
       ["HGETALL", "resolve:scenario_wrong"],
-      ["HGETALL", "resolve:confusion"]
+      ["HGETALL", "resolve:confusion"],
+      ["GET", "resolve:checkers"],
+      ["HGETALL", "resolve:check_states"]
     ]);
-    const [count, solved, operators, scenarioWrong, confusion] = out.map(x => x && x.result);
+    const [count, solved, operators, scenarioWrong, confusion, checkers, checkStates] = out.map(x => x && x.result);
 
     res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return res.status(200).json({
@@ -44,7 +46,9 @@ module.exports = async (req, res) => {
       solved: toObj(solved),            // { "0": n, ..., "5": n }
       operators: toObj(operators),      // { "0": n, ..., "5": n }
       scenarioWrong: toObj(scenarioWrong), // { "0": n, ..., "4": n }
-      confusion: toObj(confusion)       // { "Hustler>Operator": n, ... }
+      confusion: toObj(confusion),      // { "Hustler>Operator": n, ... }
+      checkers: Number(checkers) || 0,  // people who used the self-check (not shown on the page yet)
+      checkStates: toObj(checkStates)   // { "Dreamer": n, ... } (not shown on the page yet)
     });
   } catch (err) {
     console.error(err);

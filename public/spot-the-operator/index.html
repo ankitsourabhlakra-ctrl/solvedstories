@@ -102,6 +102,14 @@
   .bad { color: var(--warn); font-weight: 800; font-family: "Nunito", sans-serif; }
   .review-item ul { margin: 6px 0 0; padding-left: 20px; }
   .review-item ul.ways { list-style: none; padding-left: 0; }
+  .checker { border: 2px solid #F4A42B; background: #FFFDF8; }
+  details.review-item summary {
+    cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  details.review-item summary::-webkit-details-marker { display: none; }
+  details.review-item summary::after { content: "+"; font-weight: 900; font-size: 1.2rem; color: var(--muted); }
+  details.review-item[open] summary::after { content: "\2212"; }
+  details.review-item summary .sum-title { flex: 1; }
   .review-item ul.ways li { margin-top: 10px; }
 
   /* result */
@@ -182,21 +190,14 @@
     <div class="card">
       <div class="score" id="r-score"></div>
       <p class="muted" style="margin:6px 0 0" id="r-sub"></p>
-      <p class="muted small" style="margin:10px 0 0">Your quiz answers are counted anonymously in overall stats. Your name isn't saved.</p>
-    </div>
-
-    <div class="card hidden" id="r-stats">
-      <h3>How you compare</h3>
-      <div id="r-stats-body"></div>
-    </div>
-
-    <div class="card">
-      <h3>The answers: each way forward and its state</h3>
-      <div id="r-review"></div>
+      <div style="margin-top:16px">
+        <button id="btn-jump">Now check your own state &darr;</button>
+      </div>
+      <p class="muted small" style="margin:12px 0 0">Your quiz answers are counted anonymously in overall stats. Your name isn't saved.</p>
     </div>
 
     <!-- ============ STATE CHECKER ============ -->
-    <div class="card" id="checker">
+    <div class="card checker" id="checker">
       <div class="eyebrow">Now turn it on yourself</div>
       <h2>Check your state of decision-making</h2>
       <p class="muted small">Remember: this isn't about who you are. It's about which state you're in on one problem.</p>
@@ -221,6 +222,17 @@
       </div>
     </div>
 
+    <div class="card hidden" id="r-stats">
+      <h3>How you compare</h3>
+      <div id="r-stats-body"></div>
+    </div>
+
+    <div class="card">
+      <h3>The answers</h3>
+      <p class="muted small" style="margin-bottom:4px">Tap a scenario to see each way forward and its state.</p>
+      <div id="r-review"></div>
+    </div>
+
     <p class="center small muted" style="text-align:center">
       <a href="#" id="btn-restart" style="color:var(--accent)">Take the quiz again</a>
     </p>
@@ -234,7 +246,7 @@
 // ------------------------------------------------------------------
 const NEWSLETTER_URL = "";
 const TOPMATE_URL = "";
-const MIN_FOR_STATS = 1;   // the "How you compare" card stays hidden until this many people have finished
+const MIN_FOR_STATS = 25;   // the "How you compare" card stays hidden until this many people have finished
 
 // ------------------------------------------------------------------
 // DATA
@@ -436,11 +448,11 @@ function renderReport() {
     operatorHit.push(answers[s][order[s].indexOf("operator")] === "operator");
     if (right === 4) solved++;
     if (answers[s][order[s].indexOf("operator")] === "operator") operatorsSpotted++;
-    return `<div class="review-item">
-      <b>${s + 1}. ${esc(sc.title)}</b> &nbsp;
-      <span class="${right === 4 ? "ok" : "bad"}">${right} of 4</span>
+    return `<details class="review-item">
+      <summary><b class="sum-title">${s + 1}. ${esc(sc.title)}</b>
+        <span class="${right === 4 ? "ok" : "bad"}">${right} of 4</span></summary>
       <ul class="ways">${ways.join("")}</ul>
-    </div>`;
+    </details>`;
   });
 
   $("r-heading").textContent = `Well played, ${userName}.`;
@@ -523,11 +535,17 @@ function saveResult(result) {
   } catch (_) { return Promise.resolve(); }
 }
 
+$("btn-jump").addEventListener("click", () => {
+  $("checker").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("c-problem").focus({ preventScroll: true }), 500);
+});
+
 $("btn-restart").addEventListener("click", e => {
   e.preventDefault();
   $("name").value = userName;
   $("btn-start").disabled = false;
   $("c-result").classList.add("hidden");
+  hasChecked = false;
   show("screen-start");
 });
 
@@ -563,6 +581,8 @@ function heuristic(problem, action) {
   };
 }
 
+let hasChecked = false;   // so the server counts each person once, not each "Check again"
+
 function showNextSteps() {
   if (NEWSLETTER_URL) $("link-newsletter").href = NEWSLETTER_URL;
   if (TOPMATE_URL) $("link-topmate").href = TOPMATE_URL;
@@ -583,11 +603,12 @@ $("btn-check").addEventListener("click", async () => {
     const res = await fetch("/api/classify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ problem, action })
+      body: JSON.stringify({ problem, action, first: !hasChecked })
     });
     if (res.status === 429) { limited = true; throw new Error("Rate limited"); }
     if (!res.ok) throw new Error("Bad response");
     data = await res.json();
+    hasChecked = true;
     if (!data.plan || !data.determination) throw new Error("Bad shape");
   } catch (err) {
     if (limited) {
