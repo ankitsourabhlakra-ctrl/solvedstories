@@ -121,6 +121,8 @@
     .row button { width: auto; flex: 1; }
   }
 </style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <main>
@@ -180,6 +182,12 @@
     <div class="card">
       <div class="score" id="r-score"></div>
       <p class="muted" style="margin:6px 0 0" id="r-sub"></p>
+      <p class="muted small" style="margin:10px 0 0">Your quiz answers are counted anonymously in overall stats. Your name isn't saved.</p>
+    </div>
+
+    <div class="card hidden" id="r-stats">
+      <h3>How you compare</h3>
+      <div id="r-stats-body"></div>
     </div>
 
     <div class="card">
@@ -226,6 +234,7 @@
 // ------------------------------------------------------------------
 const NEWSLETTER_URL = "";
 const TOPMATE_URL = "";
+const MIN_FOR_STATS = 1;   // the "How you compare" card stays hidden until this many people have finished
 
 // ------------------------------------------------------------------
 // DATA
@@ -410,17 +419,21 @@ function renderReport() {
 
   // Answer key: every scenario's ways in the same A-D order the person saw them,
   // each with its correct state of decision-making.
+  const perScenario = [], operatorHit = [], mistakes = [];
   const rows = SCENARIOS.map((sc, s) => {
     let right = 0;
     const ways = order[s].map((key, i) => {
       const gotIt = answers[s][i] === key;
       if (gotIt) right++;
+      else mistakes.push({ s, a: STATES[key].label, c: STATES[answers[s][i]].label });
       return `<li><b>${letters[i]}.</b> <span class="small">${esc(sc.approaches[key])}</span><br>
         <b>State: ${STATES[key].label}</b>
         ${gotIt ? `<span class="ok">&#10003;</span>`
                 : `<span class="bad">&#10007; you said ${STATES[answers[s][i]].label}</span>`}</li>`;
     });
     matches += right;
+    perScenario.push(right);
+    operatorHit.push(answers[s][order[s].indexOf("operator")] === "operator");
     if (right === 4) solved++;
     if (answers[s][order[s].indexOf("operator")] === "operator") operatorsSpotted++;
     return `<div class="review-item">
@@ -434,6 +447,80 @@ function renderReport() {
   $("r-score").textContent = `${solved} / ${SCENARIOS.length}`;
   $("r-sub").textContent = `scenarios solved perfectly · ${matches} of ${SCENARIOS.length * 4} matches correct · Operator spotted ${operatorsSpotted} of ${SCENARIOS.length} times`;
   $("r-review").innerHTML = rows.join("");
+  const saving = saveResult({ perScenario, operatorHit, mistakes });
+  saving.then(() => loadStats(solved, operatorsSpotted));
+}
+
+// ------------------------------------------------------------------
+// HOW YOU COMPARE (anonymous aggregate stats)
+// ------------------------------------------------------------------
+async function loadStats(mySolved, myOperators) {
+  try {
+    const res = await fetch("/api/stats");
+    if (!res.ok) return;
+    const st = await res.json();
+    const total = st.total || 0;
+    if (total < MIN_FOR_STATS) return;          // not enough data yet: keep the card hidden
+
+    const pct = n => Math.round((n / total) * 100);
+    const lines = [];
+
+    lines.push(`You're one of <b>${total.toLocaleString("en-IN")}</b> people who've taken this quiz.`);
+
+    // Scenarios solved perfectly
+    const perfect = st.solved["5"] || 0;
+    let below = 0;
+    for (let k = 0; k < mySolved; k++) below += st.solved[String(k)] || 0;
+    if (mySolved === 5) {
+      lines.push(`You solved all five. Only <b>${pct(perfect)}%</b> of readers did.`);
+    } else if (below > 0) {
+      lines.push(`You solved more scenarios than <b>${pct(below)}%</b> of readers. <b>${pct(perfect)}%</b> solved all five.`);
+    } else {
+      lines.push(`<b>${pct(perfect)}%</b> of readers solved all five scenarios.`);
+    }
+
+    // Operator spotting
+    const allOps = st.operators["5"] || 0;
+    lines.push(`<b>${pct(allOps)}%</b> spotted the Operator in every scenario. You spotted ${myOperators} of 5.`);
+
+    // Hardest scenario
+    let hardest = -1, hardestN = 0;
+    Object.entries(st.scenarioWrong || {}).forEach(([i, n]) => { if (n > hardestN) { hardest = +i; hardestN = n; } });
+    if (hardest >= 0 && SCENARIOS[hardest]) {
+      lines.push(`Hardest scenario: <b>${esc(SCENARIOS[hardest].title)}</b>. ${pct(hardestN)}% got at least one match wrong.`);
+    }
+
+    // Most common mix-up
+    let top = "", topN = 0;
+    Object.entries(st.confusion || {}).forEach(([k, n]) => { if (n > topN) { top = k; topN = n; } });
+    if (top) {
+      const [actual, chosen] = top.split(">");
+      const note = actual === "Hustler" && chosen === "Operator"
+        ? " Effort looks like a plan until you check whether the method changed."
+        : actual === "Dreamer" && chosen === "Operator"
+        ? " A good plan looks like progress until you check whether anyone acted on it."
+        : "";
+      lines.push(`Most common mix-up: calling the <b>${esc(actual)}</b> an <b>${esc(chosen)}</b>.${note}`);
+    }
+
+    $("r-stats-body").innerHTML = lines.map(l => `<p class="small">${l}</p>`).join("");
+    $("r-stats").classList.remove("hidden");
+  } catch (_) { /* stats are a bonus; fail silently */ }
+}
+
+// Saves an anonymous result for stats later. Fire-and-forget: never blocks or breaks the quiz.
+function saveResult(result) {
+  try {
+    const params = new URLSearchParams(location.search);
+    let src = params.get("utm_source") || "";
+    if (!src && document.referrer) { try { src = new URL(document.referrer).hostname; } catch (_) {} }
+    return fetch("/api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...result, src }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) { return Promise.resolve(); }
 }
 
 $("btn-restart").addEventListener("click", e => {
